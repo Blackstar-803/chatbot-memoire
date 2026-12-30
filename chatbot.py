@@ -4,6 +4,7 @@ from groq import Groq
 
 client = Groq()  # lit la clé GROQ_API_KEY
 FICHIER = "memoire.json"
+MAX_MESSAGES = 10
 
 def charger():
     if os.path.exists(FICHIER):
@@ -18,7 +19,7 @@ def sauvegarder(historique):
 def repondre(historique):
     resultat = client.chat.completions.create(
         model="openai/gpt-oss-20b",
-        messages=historique,
+        messages=historique[-MAX_MESSAGES:],
     )
     return resultat.choices[0].message.content
 
