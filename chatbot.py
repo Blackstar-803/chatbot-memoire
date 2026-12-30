@@ -2,28 +2,33 @@ import json
 import os
 from groq import Groq
 
-client = Groq()  # lit la clé GROQ_API_KEY
+client = Groq()
 FICHIER = "memoire.json"
+FICHIER_FAITS = "faits.json"
 MAX_MESSAGES = 10
 
-def charger():
-    if os.path.exists(FICHIER):
-        with open(FICHIER, "r", encoding="utf-8") as f:
+def charger(fichier):
+    if os.path.exists(fichier):
+        with open(fichier, "r", encoding="utf-8") as f:
             return json.load(f)
     return []
 
-def sauvegarder(historique):
-    with open(FICHIER, "w", encoding="utf-8") as f:
-        json.dump(historique, f, ensure_ascii=False, indent=2)
+def sauvegarder(fichier, donnees):
+    with open(fichier, "w", encoding="utf-8") as f:
+        json.dump(donnees, f, ensure_ascii=False, indent=2)
 
-def repondre(historique):
+def repondre(historique, faits):
+    consigne = {"role": "system",
+                "content": "Informations sur l'utilisateur : " + "; ".join(faits)}
+    messages = [consigne] + historique[-MAX_MESSAGES:]
     resultat = client.chat.completions.create(
         model="openai/gpt-oss-20b",
-        messages=historique[-MAX_MESSAGES:],
+        messages=messages  
     )
     return resultat.choices[0].message.content
 
-historique = charger()   # TODO A
+historique = charger(FICHIER)
+faits = charger(FICHIER_FAITS)
 
 while True:
     texte = input("Toi : ")
@@ -31,8 +36,14 @@ while True:
     if texte == "quit":
         break
 
+    if texte.startswith("/retiens "):
+        faits.append(texte.removeprefix("/retiens "))
+        sauvegarder(FICHIER_FAITS, faits)
+        print("Bot : c'est noté.")
+        continue
+
     historique.append({"role": "user", "content": texte})
-    reponse = repondre(historique)
+    reponse = repondre(historique, faits)
     print("Bot :", reponse)
     historique.append({"role": "assistant", "content": reponse})
-    sauvegarder(historique)
+    sauvegarder(FICHIER, historique)
