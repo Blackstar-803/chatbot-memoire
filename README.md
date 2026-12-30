@@ -13,9 +13,9 @@ Chatbot en Python, dans le terminal, construit pour comprendre comment fonctionn
 ## Installation
 
 ```bash
-pip install groq sentence-transformers
-export GROQ_API_KEY="votre_cle"
-python chatbot.py
+git clone https://github.com/Blackstar-803/chatbot-memoire.git
+cd chatbot-memoire
+pip install -r requirements.txt
 ```
 
 La clé se crée sur console.groq.com. Au premier lancement, le modèle d'embeddings est téléchargé (environ 500 Mo).
