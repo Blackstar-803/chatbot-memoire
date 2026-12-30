@@ -1,21 +1,22 @@
+from groq import Groq
+
+client = Groq()  # lit la clé GROQ_API_KEY
 historique = []
 
 def repondre(historique):
-    # Faux modèle, qu'on remplacera par un vrai
-    return f"J'ai {len(historique)} message(s) en mémoire."
+    resultat = client.chat.completions.create(
+        model="openai/gpt-oss-20b",
+        messages=historique,  # TODO : qu'envoie-t-on au modèle ?
+    )
+    return resultat.choices[0].message.content
 
 while True:
     texte = input("Toi : ")
 
-    # TODO 1 : quitter
     if texte == "quit":
         break
 
-    # TODO 2 : mémoriser le message de l'utilisateur
     historique.append({"role": "user", "content": texte})
-
     reponse = repondre(historique)
     print("Bot :", reponse)
-
-    # TODO 3 : mémoriser la réponse du bot
     historique.append({"role": "assistant", "content": reponse})
