@@ -9,6 +9,7 @@ FICHIER = "memoire.json"
 FICHIER_FAITS = "faits.json"
 MAX_MESSAGES = 10
 MAX_FAITS = 2
+SEUIL = 0.4
 
 def charger(fichier):
     if os.path.exists(fichier):
@@ -25,7 +26,9 @@ def faits_utiles(question, faits):
         return []
     scores = modele.similarity(modele.encode(question), modele.encode(faits))[0]
     classement = sorted(zip(faits, scores), key=lambda paire: float(paire[1]), reverse=True)
-    return [fait for fait, score in classement[:MAX_FAITS]]
+    for fait, score in classement:
+        print("  ", round(float(score), 2), fait)
+    return [fait for fait, score in classement[:MAX_FAITS] if float(score) >= SEUIL]
 
 def repondre(historique, faits):
     choisis = faits_utiles(historique[-1]["content"], faits)

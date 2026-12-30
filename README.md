@@ -8,7 +8,7 @@ Chatbot en Python, dans le terminal, construit pour comprendre comment fonctionn
 - Conversation sauvegardée en JSON et conservée après redémarrage
 - Seuls les 10 derniers messages sont envoyés au modèle
 - Commande `/retiens` pour enregistrer une information importante
-- Recherche par le sens : les 2 faits les plus proches de la question sont envoyés (embeddings et similarité cosinus)
+- Recherche par le sens : au plus 2 faits sont envoyés, si leur score atteint 0,4 (embeddings et similarité cosinus)
 
 ## Installation
 
