@@ -1,14 +1,28 @@
+import json
+import os
 from groq import Groq
 
 client = Groq()  # lit la clé GROQ_API_KEY
-historique = []
+FICHIER = "memoire.json"
+
+def charger():
+    if os.path.exists(FICHIER):
+        with open(FICHIER, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return []
+
+def sauvegarder(historique):
+    with open(FICHIER, "w", encoding="utf-8") as f:
+        json.dump(historique, f, ensure_ascii=False, indent=2)
 
 def repondre(historique):
     resultat = client.chat.completions.create(
         model="openai/gpt-oss-20b",
-        messages=historique,  # TODO : qu'envoie-t-on au modèle ?
+        messages=historique,
     )
     return resultat.choices[0].message.content
+
+historique = charger()   # TODO A
 
 while True:
     texte = input("Toi : ")
@@ -20,3 +34,4 @@ while True:
     reponse = repondre(historique)
     print("Bot :", reponse)
     historique.append({"role": "assistant", "content": reponse})
+    sauvegarder(historique)
