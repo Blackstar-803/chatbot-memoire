@@ -1,0 +1,42 @@
+# Chatbot avec mémoire
+
+Chatbot en Python, dans le terminal, construit pour comprendre comment fonctionne la mémoire d'un assistant IA.
+
+## Fonctionnalités
+
+- Discussion avec un modèle de langage via l'API Groq (`openai/gpt-oss-20b`)
+- Conversation sauvegardée en JSON et conservée après redémarrage
+- Seuls les 10 derniers messages sont envoyés au modèle
+- Commande `/retiens` pour enregistrer une information importante
+- Recherche par le sens : les 2 faits les plus proches de la question sont envoyés (embeddings et similarité cosinus)
+
+## Installation
+
+```bash
+pip install groq sentence-transformers
+export GROQ_API_KEY="votre_cle"
+python chatbot.py
+```
+
+La clé se crée sur console.groq.com. Au premier lancement, le modèle d'embeddings est téléchargé (environ 500 Mo).
+
+## Utilisation
+
+```
+Toi : /retiens J'aime le football
+Toi : Quel est mon sport préféré ?
+Toi : quit
+```
+
+## Données
+
+`memoire.json` et `faits.json` restent sur l'ordinateur et ne sont pas publiés. Les messages et les faits sélectionnés sont envoyés à Groq pour produire la réponse.
+
+## Limites
+
+- Le modèle peut donner des informations fausses ou dépassées.
+- Les embeddings des faits sont recalculés à chaque question.
+
+## Auteur
+
+Oumarou Abdoul-Halime, étudiant en licence IA et Big Data à l'ESGIS-Togo.
