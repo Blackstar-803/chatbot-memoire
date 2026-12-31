@@ -14,7 +14,7 @@ except Exception:
 FICHIER_FAITS = "faits.json"
 MAX_MESSAGES = 10
 MAX_FAITS = 2
-SEUIL = 0.4
+SEUIL = 0.5
 
 db = sqlite3.connect("memoire.db")
 db.execute("CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY, role TEXT, content TEXT)")
