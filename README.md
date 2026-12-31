@@ -5,7 +5,7 @@ Chatbot en Python, dans le terminal, construit pour comprendre comment fonctionn
 ## Fonctionnalités
 
 - Discussion avec un modèle de langage via l'API Groq (`openai/gpt-oss-20b`)
-- Conversation sauvegardée en JSON et conservée après redémarrage
+- Conversation sauvegardée dans une base SQLite et conservée après redémarrage
 - Seuls les 10 derniers messages sont envoyés au modèle
 - Commande `/retiens` pour enregistrer une information importante
 - Recherche par le sens : au plus 2 faits sont envoyés, si leur score atteint 0,4 (embeddings et similarité cosinus)
@@ -30,7 +30,7 @@ Toi : quit
 
 ## Données
 
-`memoire.json` et `faits.json` restent sur l'ordinateur et ne sont pas publiés. Les messages et les faits sélectionnés sont envoyés à Groq pour produire la réponse.
+`memoire.db` et `faits.json` restent sur l'ordinateur et ne sont pas publiés. Les messages et les faits sélectionnés sont envoyés à Groq pour produire la réponse.
 
 ## Limites
 

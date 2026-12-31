@@ -1,15 +1,31 @@
 import json
 import os
+import sqlite3
 from groq import Groq
+print("Chargement en cours, patiente...")
 from sentence_transformers import SentenceTransformer
 
 client = Groq()
-modele = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
-FICHIER = "memoire.json"
+NOM_MODELE = "paraphrase-multilingual-MiniLM-L12-v2"
+try:
+    modele = SentenceTransformer(NOM_MODELE, local_files_only=True)  # copie déjà sur le PC
+except Exception:
+    modele = SentenceTransformer(NOM_MODELE)  # premier lancement : télécharger
 FICHIER_FAITS = "faits.json"
 MAX_MESSAGES = 10
 MAX_FAITS = 2
 SEUIL = 0.4
+
+db = sqlite3.connect("memoire.db")
+db.execute("CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY, role TEXT, content TEXT)")
+
+def ajouter(role, content):
+    db.execute("INSERT INTO messages (role, content) VALUES (?, ?)", (role, content))
+    db.commit()
+
+def derniers_messages(n):
+    lignes = db.execute("SELECT role, content FROM messages ORDER BY id DESC LIMIT ?", (n,)).fetchall()
+    return [{"role": role, "content": content} for role, content in reversed(lignes)]
 
 def charger(fichier):
     if os.path.exists(fichier):
@@ -35,14 +51,12 @@ def repondre(historique, faits):
     print("(faits envoyés :", choisis, ")")
     consigne = {"role": "system",
                 "content": "Informations sur l'utilisateur : " + "; ".join(choisis)}
-    messages = [consigne] + historique[-MAX_MESSAGES:]
     resultat = client.chat.completions.create(
         model="openai/gpt-oss-20b",
-        messages=messages,
+        messages=[consigne] + historique,
     )
     return resultat.choices[0].message.content
 
-historique = charger(FICHIER)
 faits = charger(FICHIER_FAITS)
 
 while True:
@@ -57,8 +71,9 @@ while True:
         print("Bot : c'est noté.")
         continue
 
-    historique.append({"role": "user", "content": texte})
-    reponse = repondre(historique, faits)
+    ajouter("user", texte)
+    reponse = repondre(derniers_messages(MAX_MESSAGES), faits)
     print("Bot :", reponse)
-    historique.append({"role": "assistant", "content": reponse})
-    sauvegarder(FICHIER, historique)
+    ajouter("assistant", reponse)
+
+db.close()
