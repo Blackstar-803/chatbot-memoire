@@ -40,3 +40,10 @@ Toi : quit
 ## Auteur
 
 Oumarou Abdoul-Halime, étudiant en licence IA et Big Data à l'ESGIS-Togo.
+## Interface web
+
+Lancer avec : python -m streamlit run app.py
+
+## Interface web
+
+Lancer avec : python -m streamlit run app.py

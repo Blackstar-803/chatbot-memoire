@@ -16,7 +16,7 @@ MAX_MESSAGES = 10
 MAX_FAITS = 2
 SEUIL = 0.5
 
-db = sqlite3.connect("memoire.db")
+db = sqlite3.connect("memoire.db", check_same_thread=False)
 db.execute("CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY, role TEXT, content TEXT)")
 
 def ajouter(role, content):
@@ -57,23 +57,24 @@ def repondre(historique, faits):
     )
     return resultat.choices[0].message.content
 
-faits = charger(FICHIER_FAITS)
+if __name__ == "__main__":
+    faits = charger(FICHIER_FAITS)
 
-while True:
-    texte = input("Toi : ")
+    while True:
+        texte = input("Toi : ")
 
-    if texte == "quit":
-        break
+        if texte == "quit":
+            break
 
-    if texte.startswith("/retiens "):
-        faits.append(texte.removeprefix("/retiens "))
-        sauvegarder(FICHIER_FAITS, faits)
-        print("Bot : c'est noté.")
-        continue
+        if texte.startswith("/retiens "):
+            faits.append(texte.removeprefix("/retiens "))
+            sauvegarder(FICHIER_FAITS, faits)
+            print("Bot : c'est noté.")
+            continue
 
-    ajouter("user", texte)
-    reponse = repondre(derniers_messages(MAX_MESSAGES), faits)
-    print("Bot :", reponse)
-    ajouter("assistant", reponse)
+        ajouter("user", texte)
+        reponse = repondre(derniers_messages(MAX_MESSAGES), faits)
+        print("Bot :", reponse)
+        ajouter("assistant", reponse)
 
-db.close()
+    db.close()

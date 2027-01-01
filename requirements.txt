@@ -1,2 +1,4 @@
 groq
 sentence-transformers
+streamlit
+streamlit
