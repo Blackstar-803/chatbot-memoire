@@ -3,3 +3,4 @@ faits.json
 test.db
 memoire.db
 memoire.db
+__pycache__/
